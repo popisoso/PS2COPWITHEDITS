@@ -684,12 +684,17 @@
           '<div class="field"><label for="' + uid + '-se">Email address</label><input class="input" id="' + uid + '-se" name="email" type="email" autocomplete="email" required></div></div>' +
           '<div class="field"><label for="' + uid + '-ss">Your story</label><textarea class="textarea" id="' + uid + '-ss" name="story" required placeholder="For example: how you found the organization, what you do there, and what it has given you."></textarea></div>' +
           '<label class="fm-consent"><input type="checkbox" name="consent" required> You may publish my story with my first name on this website.</label>' +
-          '<div class="fm-form__foot"><button class="btn" type="submit">Send my story <span class="arrow" aria-hidden="true">→</span></button><span class="small muted">Not connected yet: nothing is sent.</span></div>' +
-          '<div class="form-note" data-form-success hidden><b>Thank you for sharing!</b> Your story is ready for the Kracht(vrouwen) in de Wijk team. This form is not connected yet, so nothing has been sent.</div>' +
+          '<div class="fm-form__foot"><button class="btn" type="submit">Send my story <span class="arrow" aria-hidden="true">→</span></button></div>' +
         "</form>");
       var f = document.querySelector("#kv-modal .fm-share-form");
       if (f) {
         kit.bindForm(f);
+        // after a valid send: close the dialog and thank the visitor with a toast
+        f.addEventListener("submit", function () {
+          if (!f.checkValidity()) return;
+          var close = document.querySelector("#kv-modal [data-modal-close]"); if (close) close.click();
+          kit.toast("Thank you for sharing your story! We’ll be in touch before anything is published.");
+        });
         var sel = f.querySelector('select[name="organization"]'), other = f.querySelector("[data-fm-other]"), otherIn = other.querySelector("input");
         sel.addEventListener("change", function () {
           var on = sel.value === "other";

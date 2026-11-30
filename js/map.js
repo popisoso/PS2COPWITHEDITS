@@ -527,7 +527,7 @@
               '<section class="fm-panel-body" data-tab-panel="stories" hidden><h3 class="fm-h3">Community stories</h3><p class="fm-p">How women found their place at ' + esc(o.name) + ".</p>" +
                 (o.highlight ? '<div class="fm-fact"><p>' + esc(o.highlight) + "</p>" + (o.highlightSource ? '<p class="fm-p fm-p--note">From: ' + esc(o.highlightSource) + "</p>" : o.sources && o.sources[0] ? '<a class="fm-src" href="' + esc(o.sources[0]) + '" target="_blank" rel="noopener">Source ↗</a>' : "") + "</div>" : "") +
                 (stories ? '<div class="fm-story-grid">' + stories.map(function (s) { return quote(s, o); }).join("") + "</div>" + (o.quoteSource ? '<p class="fm-p fm-p--note">From: ' + esc(o.quoteSource) + "</p>" : "") : '<p class="fm-p">No member stories have been published yet.</p>') +
-                '<p class="fm-p fm-p--note">Are you part of ' + esc(o.name) + '? <a class="fm-link" href="#contact">Share your story with us</a>.</p></section>' +
+                '<div class="fm-share"><p class="fm-p">Are you part of ' + esc(o.name) + '? Tell us what it means to you.</p><button type="button" class="btn btn--sm btn--outline" data-fm-share="' + o.id + '">Share your story</button></div></section>' +
               '<section class="fm-panel-body" data-tab-panel="contact" hidden><h3 class="fm-h3">Get in touch</h3>' +
                 '<dl class="fm-dl"><div><dt>Address</dt><dd>' + val(o.address, "address") + "</dd></div>" +
                   "<div><dt>Website</dt><dd>" + (o.website ? '<a class="fm-link" href="' + esc(o.website) + '" target="_blank" rel="noopener">' + esc(o.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) + " ↗</a>" : ph("website")) + "</dd></div>" +
@@ -602,7 +602,10 @@
       if (first) tiles.push([new Date().getFullYear() - first, "years of experience in the network, since " + first]);
 
       var figures = [];
-      ORGS.forEach(function (o) { (o.impact || []).forEach(function (it) { figures.push({ o: o, n: it.n, label: it.label }); }); });
+      // only figures that count people; locations, activities etc. stay on each organization's profile
+      ORGS.forEach(function (o) { (o.impact || []).forEach(function (it) { if (/^(women|volunteers|dancers|members|mothers|children|people)\b/i.test(it.label)) figures.push({ o: o, n: it.n, label: it.label }); }); });
+      var num = function (n) { return parseFloat(String(n).replace(/[^0-9.]/g, "")) || 0; };
+      figures.sort(function (a, b) { return num(b.n) - num(a.n); });
 
       var byYear = {};
       ORGS.forEach(function (o) { if (o.since) (byYear[o.since] = byYear[o.since] || []).push(o); });
@@ -627,8 +630,8 @@
           '<figure class="fm-netquote"><blockquote>“It shouldn’t be about competition, but about strengthening each other.”</blockquote><figcaption>Dilan, VrouwenBuurtLab Laak, on what she wishes for women’s organizations in The Hague</figcaption></figure>' +
           '<div class="fm-tiles">' + tiles.map(function (t) { return '<div class="fm-tile"><p class="fm-tile__n">' + t[0] + '</p><p class="fm-tile__l">' + esc(t[1]) + "</p></div>"; }).join("") + "</div>" +
           '<div class="fm-impact__grid">' +
-            '<div class="fm-panel-card"><h3 class="fm-h3">People reached</h3><ul class="fm-figures">' + figures.map(function (f) {
-              return '<li><button type="button" class="fm-figure" data-fm-show="' + f.o.id + '"><span class="fm-figure__art fm-band--' + f.o.purpose + '">' + flower(f.o, 34, { noStem: true }) + '</span><span class="fm-figure__n">' + esc(String(f.n)) + '</span><span class="fm-figure__l">' + esc(f.label) + "<b>" + esc(f.o.name) + "</b></span></button></li>";
+            '<div class="fm-panel-card"><div><h3 class="fm-h3">People reached</h3><p class="fm-p fm-p--note">As published by the organizations themselves.</p></div><ul class="fm-figures">' + figures.map(function (f) {
+              return '<li><button type="button" class="fm-figure" data-fm-show="' + f.o.id + '"><span class="fm-figure__n">' + esc(String(f.n)) + '</span><span class="fm-figure__l">' + esc(f.label) + '</span><span class="fm-figure__org">' + flower(f.o, 22, { noStem: true }) + esc(f.o.name.split(" – ")[0]) + "</span></button></li>";
             }).join("") + "</ul></div>" +
             '<div class="stack" style="--gap:20px">' +
               '<div class="fm-panel-card"><h3 class="fm-h3">A network that keeps growing</h3><ol class="fm-tl">' + tl.map(function (y) {
@@ -654,7 +657,7 @@
               return '<li><button type="button" class="fm-story-item" data-fm-feat="' + o.id + '"><span class="fm-figure__art fm-band--' + o.purpose + '">' + flower(o, 34, { noStem: true }) + '</span><span><b>' + esc(o.name) + "</b>" + esc(o.highlight) + "</span></button></li>";
             }).join("") + "</ul>" +
           "</div>" +
-          '<p class="fm-p fm-p--note">Part of the network? <a class="fm-link" href="#contact">Share your story with us</a>.</p>' +
+          '<div class="fm-share fm-share--band"><div><h3 class="fm-h3">Has an organization made a difference for you?</h3><p class="fm-p">Share your story. With your permission, it can inspire other women to take the first step.</p></div><button type="button" class="btn" data-fm-share="">Share your story <span class="arrow" aria-hidden="true">→</span></button></div>' +
         "</section>" : "");
 
       extras.querySelectorAll("[data-fm-show]").forEach(function (b) { b.addEventListener("click", function () { focusOrg(b.dataset.fmShow); }); });
@@ -668,6 +671,28 @@
         a.addEventListener("click", function (e) { var t = document.getElementById(a.dataset.scroll); if (!t) return; e.preventDefault(); window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - 95, behavior: "smooth" }); });
       });
     }
+
+    function shareStory(id) {
+      var opts = ORGS.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "nl"); }).map(function (o) { return '<option value="' + esc(o.id) + '"' + (o.id === id ? " selected" : "") + ">" + esc(o.name) + "</option>"; }).join("");
+      kit.openModal(
+        '<form class="fm-share-form" data-form>' +
+          '<h2 class="h-sub">Share your story</h2>' +
+          '<p class="fm-p">What changed for you since you got involved? A few sentences are enough.</p>' +
+          '<div class="field"><label for="' + uid + '-so">Organization</label><div class="select"><select id="' + uid + '-so" name="organization" required><option value="">Choose an organization</option>' + opts + '<option value="other">Another organization</option></select></div></div>' +
+          '<div class="fm-form__row"><div class="field"><label for="' + uid + '-sn">First name</label><input class="input" id="' + uid + '-sn" name="name" autocomplete="given-name" required></div>' +
+          '<div class="field"><label for="' + uid + '-se">Email address</label><input class="input" id="' + uid + '-se" name="email" type="email" autocomplete="email" required></div></div>' +
+          '<div class="field"><label for="' + uid + '-ss">Your story</label><textarea class="textarea" id="' + uid + '-ss" name="story" required placeholder="For example: how you found the organization, what you do there, and what it has given you."></textarea></div>' +
+          '<label class="fm-consent"><input type="checkbox" name="consent" required> You may publish my story with my first name on this website.</label>' +
+          '<div class="fm-form__foot"><button class="btn" type="submit">Send my story <span class="arrow" aria-hidden="true">→</span></button><span class="small muted">Not connected yet: nothing is sent.</span></div>' +
+          '<div class="form-note" data-form-success hidden><b>Thank you for sharing!</b> Your story is ready for the Kracht(vrouwen) in de Wijk team. This form is not connected yet, so nothing has been sent.</div>' +
+        "</form>");
+      var f = document.querySelector("#kv-modal .fm-share-form");
+      if (f) { kit.bindForm(f); var first = f.querySelector(id ? "input" : "select"); if (first) first.focus(); }
+    }
+    el.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-fm-share]");
+      if (b && el.contains(b)) { e.preventDefault(); shareStory(b.getAttribute("data-fm-share")); }
+    });
 
     drawBar();
     draw();

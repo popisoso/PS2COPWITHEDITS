@@ -2,7 +2,7 @@
 <style>
 /* ---- hero: photo with glass bubbles, text card overlapping the photo ---- */
 .page-home .hero { position: relative; background: var(--lime-50); }
-@media (max-width: 640px) { .page-home .hero__media { position: relative; height: clamp(300px, 40vw, 560px); overflow: hidden; }
+.page-home .hero__media { position: relative; height: clamp(300px, 40vw, 560px); overflow: hidden; }
 .page-home .hero__photo { width: 100%; height: 100%; object-fit: cover; }
 .page-home .hero__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30, 27, 38, .08) 0%, rgba(30, 27, 38, 0) 35%, rgba(46, 30, 80, .35) 100%); pointer-events: none; }
 .page-home .hero__card-wrap { position: relative; z-index: 3; margin-top: clamp(-140px, -9vw, -60px); }
@@ -37,6 +37,9 @@
 /* ---- find organizations ---- */
 .page-home .find__top { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: end; justify-content: space-between; }
 .page-home .map-cta { justify-self: start; align-self: flex-start; }
+.page-home .find .find__top { row-gap: 24px; }
+.page-home .find .chips { margin-top: 0; }
+.page-home .find .fm-extras { margin-top: 24px; }
 
 /* ---- media ---- */
 .page-home .media__grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
@@ -99,8 +102,8 @@
         </div>
         <div class="stat-panel">
           <div><p class="stat__num">9</p><p class="stat__label">Member organizations</p></div>
-          <div><p class="stat__num"><span class="ph" title="Missing: total members">[text]</span></p><p class="stat__label">Total Members</p></div>
-          <div><p class="stat__num"><span class="ph" title="Missing: number of activities">[text]</span></p><p class="stat__label">Activities</p></div>
+          <div><p class="stat__num">17</p><p class="stat__label">Organizations on the map</p></div>
+          <div><p class="stat__num">13</p><p class="stat__label">Weekly activities</p></div>
         </div>
       </div>
     </div>
@@ -187,7 +190,7 @@
 </section>
 
 <section class="section" aria-labelledby="find-title">
-  <div class="container stack" style="--gap:28px">
+  <div class="container stack find" style="--gap:24px">
     <div class="find__top">
       <div class="section-head">
         <h2 class="h-section" id="find-title">Find Organizations</h2>

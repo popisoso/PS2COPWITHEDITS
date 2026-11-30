@@ -457,7 +457,7 @@
         var msg = document.createElement("p");
         msg.className = "field-error small"; msg.style.color = "#b0174f";
         msg.textContent = f.validity.valueMissing ? (f.type === "checkbox" ? "Please tick this box to continue." : "Please fill in this field.") : f.validity.typeMismatch ? "Please enter a valid " + (f.type === "email" ? "email address." : "value.") : f.validationMessage;
-        (f.type === "checkbox" && f.closest("label") ? f.closest("label") : f).insertAdjacentElement("afterend", msg);
+        (f.type === "checkbox" && f.closest("label") ? f.closest("label") : f.closest(".select") || f).insertAdjacentElement("afterend", msg);
         var evt = f.type === "checkbox" ? "change" : "input";
         f.addEventListener(evt, function once() { f.removeAttribute("aria-invalid"); if (msg.parentNode) msg.remove(); f.removeEventListener(evt, once); });
       });

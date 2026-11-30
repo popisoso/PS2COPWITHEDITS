@@ -679,6 +679,7 @@
           '<h2 class="h-sub">Share your story</h2>' +
           '<p class="fm-p">What changed for you since you got involved? A few sentences are enough.</p>' +
           '<div class="field"><label for="' + uid + '-so">Organization</label><div class="select"><select id="' + uid + '-so" name="organization" required><option value="">Choose an organization</option>' + opts + '<option value="other">Another organization</option></select></div></div>' +
+          '<div class="field" data-fm-other hidden><label for="' + uid + '-sx">Name of the organization</label><input class="input" id="' + uid + '-sx" name="organization_other" autocomplete="organization" placeholder="For example: the name of your women’s group or foundation" required disabled></div>' +
           '<div class="fm-form__row"><div class="field"><label for="' + uid + '-sn">First name</label><input class="input" id="' + uid + '-sn" name="name" autocomplete="given-name" required></div>' +
           '<div class="field"><label for="' + uid + '-se">Email address</label><input class="input" id="' + uid + '-se" name="email" type="email" autocomplete="email" required></div></div>' +
           '<div class="field"><label for="' + uid + '-ss">Your story</label><textarea class="textarea" id="' + uid + '-ss" name="story" required placeholder="For example: how you found the organization, what you do there, and what it has given you."></textarea></div>' +
@@ -687,7 +688,17 @@
           '<div class="form-note" data-form-success hidden><b>Thank you for sharing!</b> Your story is ready for the Kracht(vrouwen) in de Wijk team. This form is not connected yet, so nothing has been sent.</div>' +
         "</form>");
       var f = document.querySelector("#kv-modal .fm-share-form");
-      if (f) { kit.bindForm(f); var first = f.querySelector(id ? "input" : "select"); if (first) first.focus(); }
+      if (f) {
+        kit.bindForm(f);
+        var sel = f.querySelector('select[name="organization"]'), other = f.querySelector("[data-fm-other]"), otherIn = other.querySelector("input");
+        sel.addEventListener("change", function () {
+          var on = sel.value === "other";
+          other.hidden = !on; otherIn.disabled = !on; // a hidden, disabled field doesn't block sending
+          if (!on) { otherIn.removeAttribute("aria-invalid"); var err = other.querySelector(".field-error"); if (err) err.remove(); }
+          if (on) otherIn.focus();
+        });
+        var first = f.querySelector(id ? "input:not([disabled])" : "select"); if (first) first.focus();
+      }
     }
     el.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-fm-share]");

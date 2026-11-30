@@ -32,16 +32,17 @@ window.KV_MAP_ORGS = [
     tagline: "A meeting centre in Laak for and by women: meet, discover, develop.",
     about: "VrouwenBuurtLab is a meeting centre in Laak for, and run by, women from the neighbourhood. It starts from women's possibilities, qualities and talents rather than their problems, and aims to be a safe, welcoming second home. Through workshops, courses, creative lessons, sport and shared meals, women are guided step by step towards, for example, training or a job. The centre was thought up by local women and is supported by the welfare organisation Wijkz. It opened on 4 February 2022 in the former neighbourhood and church centre De Oase, near community centre De Wissel.",
     address: "Van Meursstraat 1, 2524 XN Den Haag", website: "https://vrouwenbuurtlab.nl/", email: "vrouwenbuurtlab@wijkz.nl", phone: "06 85782987",
-    stories: null,
+    stories: [{"quote": "I notice that when you invest in a woman, the whole family benefits from it, and women really spread like an oil spill very quickly.", "by": "Dilan"}, {"quote": "For one woman, it is really about learning the language so that she can fully develop her potential. For another, it is about understanding the possibilities. What are your rights? … That gives you a lot of fulfilment. Energy.", "by": "Dilan"}, {"quote": "I see it as a kind of rainbow umbrella. That's what Vrouwenbuurtlab is: we are here for absolutely all women in The Hague.", "by": "Dilan"}],
     logo: "assets/img/home/pin-6-c.png",
     since: 2022,
     impact: [{"n": "7", "label": "weekly activities"}],
     highlight: "A meeting centre thought up by women from Laak themselves: open every weekday morning for coffee, a chat and a next step towards training or work.",
+    quoteSource: "Interview with CoP members on what motivates them (Kracht(vrouwen) in de Wijk, 2026)",
     sources: ["https://vrouwenbuurtlab.nl/", "https://wijkz.nl/vrouwenbuurtlab/"]
   },
   {
     id: "reva", name: "ReVa Moeders", route: "org-reva", hood: "segbroek", x: 362, y: 246, purpose: "learn",
-    type: "Foundation", reach: ["Mothers", "Families"], themes: ["Learn & grow", "Support"], languages: null,
+    type: "Foundation", reach: ["Mothers", "Families"], themes: ["Learn & grow", "Support"], languages: ["Dutch"],
     tagline: "Neighbourhood mothers in the Regentesse- and Valkenboskwartier who connect residents through low-threshold activities.",
     about: "ReVa Moeders started in 2022 as a small group of mothers in the ReVa area (Regentesse- and Valkenboskwartier) of Segbroek and became a foundation in January 2024. The group now has about 40 women. It connects neighbourhood residents with low-threshold activities that encourage participation and personal development, such as weekly language classes, sewing classes and homework support, and it hands out meals to families with little money. In 2024 the group received a Gulden Klinker for its social activities in the neighbourhood.",
     address: null, website: null, email: null, phone: null,
@@ -55,30 +56,33 @@ window.KV_MAP_ORGS = [
   },
   {
     id: "jemeniyaat", name: "Stichting Jemeniyaat", route: null, hood: null, x: null, y: null, purpose: "connect",
-    type: "Foundation", reach: ["Women", "Newcomers"], themes: ["Meet & connect", "Learn & grow"], languages: null,
+    type: "Foundation", reach: ["Women", "Newcomers"], themes: ["Meet & connect", "Learn & grow"], languages: ["Arabic", "Dutch"],
     tagline: "An initiative by and for Yemeni women in The Hague.",
-    about: "Stichting Jemeniyaat (also written Yemeniyaat) is an initiative by and for Yemeni women in The Hague. It offers a safe space where women — mothers, students and newcomers to the city — can meet, support one another and overcome language and cultural barriers. It promotes social integration and empowerment through workshops, lectures and events.",
-    address: null, website: null, email: null, phone: null, stories: null,
-    highlight: "A safe space where Yemeni women (mothers, students and newcomers) help each other past language and cultural barriers.",
+    about: "Stichting Jemeniyaat (also written Yemeniyaat) is an initiative by and for Yemeni women in The Hague. When Hanan arrived in the Netherlands as a refugee thirteen years ago, there was no Yemeni foundation, and many women stayed at home because of cultural barriers and fear of the unfamiliar, at risk of isolation and depression. Jemeniyaat offers these women and their young children a safe place to meet, step out of isolation and discover their own talents, through workshops, lectures and activities.",
+    address: null, website: null, email: null, phone: null, stories: [{"quote": "I believe that everyone has something to offer to others. Everyone has possibilities.", "by": "Hanan"}, {"quote": "We tell the other women: come here… get some fresh air. You need something different… Not just sitting at home.", "by": "Hanan"}, {"quote": "We want to help the women, and that's where the idea comes from.", "by": "Afaf"}, {"quote": "Humanity. Yes. I am a human being. And I still want to be around people.", "by": "Aasha"}],
+    highlight: "When Hanan arrived as a refugee thirteen years ago, there was no Yemeni foundation in The Hague. Now Jemeniyaat helps women step out of isolation and discover what they can do.",
+    highlightSource: "Interview with CoP members on what motivates them (Kracht(vrouwen) in de Wijk, 2026)",
+    quoteSource: "Interview with CoP members on what motivates them (Kracht(vrouwen) in de Wijk, 2026)",
     sources: ["https://haagsestadmakers.nl/samenvatting-van-de-sessies/"]
   },
   {
     id: "eva", name: "Coöperatie Eva", route: null, hood: "centrum", x: 580, y: 206, purpose: "support",
-    type: "Cooperative", reach: ["Women"], themes: ["Support", "Learn & grow"], languages: null,
+    type: "Cooperative", reach: ["Women"], themes: ["Support", "Learn & grow"], languages: ["Dutch", "English"],
     tagline: "A social cooperative supporting women on the way to economic independence.",
     about: "Coöperatie Eva is a social cooperative that brings women with a passion for entrepreneurship closer to the labour market. Women can run their business through Eva while keeping their benefits, and invest what they earn in training or in the business. Eva helps with administration, marketing and premises, and encourages members to work together and use each other's talents. Members have roots in many countries and run businesses such as a hair and beauty salon, coaching, catering, jewellery and children's theatre.",
     address: "Buitenom 6, 2512 BH Den Haag", website: "https://www.cooperatie-eva.nl/", email: "cooperatie.eva@gmail.com", phone: null,
-    stories: null,
+    stories: [{"quote": "I support the other women. So they can grow. Yes!", "by": "Esther"}, {"quote": "Women still earn less money for the same jobs… The cooperative is meant for women who are distanced from the labour market. They are really motivated. They have experience from their own countries.", "by": "Esther"}, {"quote": "I am a single mother… I got to know some neighbours. Some women. Very quickly… and we started to organise things ourselves, to meet each other.", "by": "Esther"}],
     logo: "assets/img/home/pin-3-c.png",
     since: 2018,
     impact: [{"n": "6+", "label": "countries of origin among members"}],
     highlight: "Women build their own business, from a hair salon to catering, coaching and children's theatre, while keeping their benefits.",
+    quoteSource: "Interview with CoP members on what motivates them (Kracht(vrouwen) in de Wijk, 2026)",
     sources: ["https://www.cooperatie-eva.nl/", "https://www.cooperatie-eva.nl/Contact"]
   },
   {
     id: "amal", name: "Amal Coaching", route: null, hood: null, x: null, y: null, purpose: "support",
     type: "Coaching practice", reach: ["Women"], themes: ["Support"], languages: null,
-    tagline: null, about: null, address: null, website: null, email: null, phone: null, stories: null,
+    tagline: "Coaching for women who are looking for a new balance in life and better mental wellbeing.", about: "Amal Coaching supports women who want to find a new balance in their lives and feel mentally stronger. Through personal coaching, women work on confidence, wellbeing and practical next steps that fit their own situation.", address: null, website: null, email: null, phone: null, stories: null,
     logo: "assets/img/home/pin-5-c.png",
     sources: ["https://www.dehaagsehogeschool.nl/media/stappenplan-1-het-vinden-van-een-locatie"]
   },
@@ -108,10 +112,11 @@ window.KV_MAP_ORGS = [
     tagline: "The welfare organisation of The Hague, working with residents in seven city districts.",
     about: "Wijkz works with residents in seven districts of The Hague to keep the city liveable. Community workers and youth workers go from local community centres into the neighbourhoods to get to know residents. In Laak, Wijkz supports the VrouwenBuurtLab, a meeting centre that women designed and run themselves.",
     address: "Laan van Zuidhoorn 14, 2289 DE Rijswijk", website: "https://wijkz.nl/", email: null, phone: "070 205 20 00",
-    stories: null,
+    stories: [{"quote": "I see the role of Vrouwenbuurtlab a little bit like an older sister to smaller organisations… so that others can learn from the challenges we have faced and don't have to figure everything out all over again.", "by": "Dilan, VrouwenBuurtLab"}],
     logo: "assets/img/home/pin-7-c.png",
     impact: [{"n": "900", "label": "volunteers"}, {"n": "37", "label": "locations"}],
     highlight: "In Laak, Wijkz backs a meeting centre that women designed and run themselves.",
+    quoteSource: "Interview with CoP members on what motivates them (Kracht(vrouwen) in de Wijk, 2026)",
     sources: ["https://wijkz.nl/", "https://wijkz.nl/contact/"]
   },
   {
@@ -142,7 +147,7 @@ window.KV_MAP_ORGS = [
   },
   {
     id: "joury", name: "Stichting Joury", route: null, hood: null, x: null, y: null, purpose: "support",
-    type: "Foundation", reach: ["Women", "Children", "Youth", "Newcomers"], themes: ["Support", "Learn & grow"], languages: null,
+    type: "Foundation", reach: ["Women", "Children", "Youth", "Newcomers"], themes: ["Support", "Learn & grow"], languages: ["Arabic", "Dutch"],
     tagline: "A safe and trusted environment where women, children and young people with a migrant background can grow.",
     about: "Stichting Joury was founded in 2017 to help newcomers to the Netherlands integrate and to support women's emancipation. Its volunteers speak the newcomers' language and know from their own experience what it is like to be new in a city, so they can give information in people's own language. Joury focuses on intensive social support, and organises activities, events, workshops and meetings for children, young people and women.",
     address: "Televisiestraat 4, Den Haag", website: "https://stichtingjoury.nl/", email: "stichtingjoury@gmail.com", phone: null,
@@ -185,7 +190,7 @@ window.KV_MAP_ORGS = [
     id: "ladies", name: "Laak Ladies United", route: null, hood: "laak", x: 572, y: 352, purpose: "connect",
     type: "Club / association", reach: ["Women"], themes: ["Health & sport", "Meet & connect"], languages: null,
     tagline: "Getting women moving through sport and social activities.",
-    about: null, address: null, website: null, email: null, phone: null, stories: null,
+    about: "Laak Ladies United gets women in Laak moving. Through low-threshold sport and social activities, women meet each other, build confidence and grow together in a safe and positive group.", address: null, website: null, email: null, phone: null, stories: null,
     logo: "assets/img/organizations/laak-ladies-united.png",
     sources: ["https://www.dehaagsehogeschool.nl/media/stappenplan-1-het-vinden-van-een-locatie"]
   }

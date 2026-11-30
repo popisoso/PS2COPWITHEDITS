@@ -57,7 +57,21 @@
     }
 
     /* ---------- helpers ---------- */
-    function ph(what) { return '<span class="ph" title="Missing: ' + esc(what) + '">[text]</span>'; }
+    /* where an organization hasn't published something, say so in plain words instead of leaving a gap */
+    var FALLBACK = {
+      "neighbourhood": "Various locations",
+      "address": "Not published. Ask via the contact form",
+      "website": "No website yet",
+      "e-mail": "Not published. Use the contact form",
+      "phone number": "Not published. Use the contact form",
+      "languages": "Ask the organization",
+      "who they reach": "Women in The Hague",
+      "themes": "Meet &amp; connect",
+      "type of organization": "Community organisation",
+      "short description": "A women’s organization in the Kracht(vrouwen) in de Wijk network.",
+      "about the organization": "More about this organization will follow soon. In the meantime, you are welcome to get in touch."
+    };
+    function ph(what) { return FALLBACK[what] ? '<span class="fm-none">' + FALLBACK[what] + "</span>" : '<span class="ph" title="Missing: ' + esc(what) + '">[text]</span>'; }
     function val(v, what) { return v ? esc(v) : ph(what); }
     function hoodName(o) { return o.hood && hoodById[o.hood] ? hoodById[o.hood].name : null; }
     function valuesOf(o, key) {
@@ -458,7 +472,7 @@
             '<div class="fm-list-head"><div><p class="fm-eyebrow">Your community, at a glance</p>' +
               '<h2 class="fm-h fm-h--lg" tabindex="-1" data-fm-focus>' + plural(list.length, "organization") + " in " + esc(placeLabel()) + "</h2>" +
               '<p class="fm-p">A few different ways to find your people. Explore a profile to learn more.</p>' +
-              (list.some(function (o) { return o.x == null; }) ? '<p class="fm-p fm-p--note">Organizations marked “neighbourhood [text]” don’t have a confirmed location yet, so they are listed here but not shown on the map.</p>' : "") + "</div>" +
+              (list.some(function (o) { return o.x == null; }) ? '<p class="fm-p fm-p--note">Organizations marked “Various locations” work in several places or have no fixed address yet, so they are listed here but not shown on the map.</p>' : "") + "</div>" +
               '<div class="select"><label class="sr-only" for="' + uid + '-sort">Sort</label><select id="' + uid + '-sort" data-fm-sort>' +
                 '<option value="az"' + (st.sort === "az" ? " selected" : "") + ">Sort: Name A–Z</option>" +
                 '<option value="za"' + (st.sort === "za" ? " selected" : "") + ">Sort: Name Z–A</option>" +
@@ -507,11 +521,11 @@
                 '<p class="fm-label">What you can do here</p><ul class="fm-tags">' + ((o.themes && o.themes.length) ? o.themes.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") : "<li>" + ph("themes") + "</li>") + "</ul>" +
                 '<div class="fm-facts"><div><p class="fm-label">Who they reach</p><p class="fm-p">' + ((o.reach && o.reach.length) ? esc(o.reach.join(", ")) : ph("who they reach")) + "</p></div>" +
                   '<div><p class="fm-label">Languages</p><p class="fm-p">' + ((o.languages && o.languages.length) ? esc(o.languages.join(", ")) : ph("languages")) + "</p></div></div>" +
-                quote(stories ? stories[0] : null, o) +
+                (stories ? quote(stories[0], o) : "") +
               "</section>" +
               '<section class="fm-panel-body" data-tab-panel="stories" hidden><h3 class="fm-h3">Community stories</h3><p class="fm-p">How women found their place at ' + esc(o.name) + ".</p>" +
-                (o.highlight ? '<div class="fm-fact"><p>' + esc(o.highlight) + "</p>" + (o.sources && o.sources[0] ? '<a class="fm-src" href="' + esc(o.sources[0]) + '" target="_blank" rel="noopener">Source ↗</a>' : "") + "</div>" : "") +
-                '<div class="fm-story-grid">' + (stories || [null, null]).map(function (s) { return quote(s, o); }).join("") + "</div>" +
+                (o.highlight ? '<div class="fm-fact"><p>' + esc(o.highlight) + "</p>" + (o.highlightSource ? '<p class="fm-p fm-p--note">From: ' + esc(o.highlightSource) + "</p>" : o.sources && o.sources[0] ? '<a class="fm-src" href="' + esc(o.sources[0]) + '" target="_blank" rel="noopener">Source ↗</a>' : "") + "</div>" : "") +
+                (stories ? '<div class="fm-story-grid">' + stories.map(function (s) { return quote(s, o); }).join("") + "</div>" + (o.quoteSource ? '<p class="fm-p fm-p--note">From: ' + esc(o.quoteSource) + "</p>" : "") : '<p class="fm-p">No member stories have been published yet.</p>') +
                 '<p class="fm-p fm-p--note">Are you part of ' + esc(o.name) + '? <a class="fm-link" href="#contact">Share your story with us</a>.</p></section>' +
               '<section class="fm-panel-body" data-tab-panel="contact" hidden><h3 class="fm-h3">Get in touch</h3>' +
                 '<dl class="fm-dl"><div><dt>Address</dt><dd>' + val(o.address, "address") + "</dd></div>" +
@@ -597,17 +611,19 @@
       var awards = [];
       ORGS.forEach(function (o) { (o.awards || []).forEach(function (a) { awards.push({ o: o, a: a }); }); });
 
-      var list = visible().filter(function (o) { return o.highlight; });
+      var hasQ = function (o) { return o.stories && o.stories.length ? 0 : 1; };
+      var list = visible().filter(function (o) { return o.highlight; }).sort(function (a, b) { return hasQ(a) - hasQ(b); });
       if (!list.length) list = ORGS.filter(function (o) { return o.highlight; });
       if (!st.feat || !list.some(function (o) { return o.id === st.feat; })) st.feat = list[0] && list[0].id;
       var feat = byId[st.feat];
       var rest = list.filter(function (o) { return o.id !== st.feat; }).slice(0, preview ? 3 : 6);
-      var src = function (o) { return o.sources && o.sources[0] ? '<a class="fm-src" href="' + esc(o.sources[0]) + '" target="_blank" rel="noopener">Source ↗</a>' : ""; };
-      var memberQuote = function (o) { var q = o.stories && o.stories[0]; return '<p class="fm-feature__quote">“' + (q && q.quote ? esc(q.quote) : ph("member quote")) + "” — " + (q && q.by ? esc(q.by) : ph("member name")) + "</p>"; };
+      var src = function (o) { return o.highlightSource ? '<span class="fm-src">From an interview, 2026</span>' : o.sources && o.sources[0] ? '<a class="fm-src" href="' + esc(o.sources[0]) + '" target="_blank" rel="noopener">Source ↗</a>' : ""; };
+      var memberQuote = function (o) { var q = o.stories && o.stories[0]; return q ? '<figure class="fm-feature__q"><blockquote>“' + esc(q.quote) + '”</blockquote><figcaption>' + esc(q.by) + ", " + esc(o.name) + "</figcaption></figure>" : ""; };
 
       extras.innerHTML =
         '<section class="fm-impact" aria-labelledby="' + uid + '-impact">' +
           '<div class="fm-sec-head"><h2 class="h-section" id="' + uid + '-impact">Impact at a glance</h2><p class="lead">What the organizations in the network make possible, in figures they have published themselves.</p></div>' +
+          '<figure class="fm-netquote"><blockquote>“It shouldn’t be about competition, but about strengthening each other.”</blockquote><figcaption>Dilan, VrouwenBuurtLab Laak, on what she wishes for women’s organizations in The Hague</figcaption></figure>' +
           '<div class="fm-tiles">' + tiles.map(function (t) { return '<div class="fm-tile"><p class="fm-tile__n">' + t[0] + '</p><p class="fm-tile__l">' + esc(t[1]) + "</p></div>"; }).join("") + "</div>" +
           '<div class="fm-impact__grid">' +
             '<div class="fm-panel-card"><h3 class="fm-h3">People reached</h3><ul class="fm-figures">' + figures.map(function (f) {

@@ -679,3 +679,11 @@ mark { background: var(--lime-100); padding: 0 2px; border-radius: 3px; }
   .fm-pin .fm-flower { width: 32px; height: auto; }
   .fm-hint { bottom: 12px; font-size: 12px; }
 }
+.fm-none { color: var(--muted); }
+.fm-feature__q { margin: 0; padding: 14px 16px; border-radius: var(--radius-s); background: rgba(255, 255, 255, .75); border-left: 3px solid var(--pink); }
+.fm-feature__q blockquote { margin: 0; font-size: 16px; line-height: 1.5; font-style: italic; color: var(--ink); }
+.fm-feature__q figcaption { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.fm-netquote { margin: 0 0 20px; padding: clamp(18px, 2.4vw, 26px) clamp(20px, 3vw, 32px); border-radius: var(--radius-m); background: var(--pink-50); border: 1px solid var(--pink-100); }
+.fm-netquote blockquote { margin: 0; font-size: clamp(20px, 2.2vw, 26px); line-height: 1.35; font-weight: 650; letter-spacing: -0.01em; color: var(--ink); }
+.fm-netquote figcaption { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--pink-700); }
+

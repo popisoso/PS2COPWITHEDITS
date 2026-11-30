@@ -389,7 +389,7 @@
       z = Math.min(3, Math.max(1, z));
       var k = z / st.zoom;
       st.px = cx - (cx - st.px) * k; st.py = cy - (cy - st.py) * k; st.zoom = z;
-      clampPan(); applyWorld(); hideHint(); afterMove();
+      clampPan(); applyWorld(); hideHint(); afterMove(); setTimeout(afterMove, 340);
     }
     function centerOn(o, z) {
       var w = worldEl(), c = canvasEl(); if (!w || !c || !o || o.x == null) return;
@@ -397,6 +397,7 @@
       var ox = ((o.x - VB.x) / VB.w - 0.5) * w.offsetWidth, oy = ((o.y - VB.y) / VB.h - 0.5) * w.offsetHeight;
       var shift = matchMedia("(min-width: 761px)").matches ? Math.min(170, c.clientWidth * 0.15) : 0; // keep clear of the intro card
       st.px = -ox * st.zoom + shift; st.py = -oy * st.zoom; clampPan(); applyWorld(); afterMove();
+      setTimeout(afterMove, 340); // the world glides into place; place the popup again once it has arrived
     }
     function hideHint() { if (hintGone) return; hintGone = true; var hh = host.querySelector(".fm-hint"); if (hh) hh.classList.add("is-gone"); }
     function nudge() {
@@ -597,7 +598,7 @@
       var hoods = {}; ORGS.forEach(function (o) { if (o.hood) hoods[o.hood] = 1; });
       var years = ORGS.map(function (o) { return +o.since; }).filter(function (y) { return y > 1900; });
       var first = years.length ? Math.min.apply(null, years) : null;
-      var tiles = [[ORGS.length, "organizations on the map"], [weekly, "weekly activities in the calendar"], [Object.keys(hoods).length, "neighbourhoods and towns"]];
+      var tiles = [[ORGS.length, "organizations in the network"], [weekly, "weekly activities in the calendar"], [Object.keys(hoods).length, "neighbourhoods and towns"]];
       if (first) tiles.push([new Date().getFullYear() - first, "years of experience in the network, since " + first]);
 
       var figures = [];

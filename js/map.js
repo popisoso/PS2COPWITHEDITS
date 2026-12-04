@@ -265,6 +265,8 @@
     }
     function go(view, opts) {
       opts = opts || {};
+      if (st.walk && view !== "field") { clearTimeout(walkT); st.walk = null; }
+      if (view !== "field") st.bud = null;
       if (preview && view !== "field") {
         window.KV_MAP_PENDING = { view: view, sel: opts.sel !== undefined ? opts.sel : st.sel, tab: opts.tab };
         location.hash = "map";
@@ -296,7 +298,8 @@
         :
         '<div class="fm-card fm-card--intro"><h2 class="fm-h fm-h--lg">Find your place. <br>Grow together.</h2>' +
           '<p class="fm-p">Every flower is an organization. Drag the map around and pick a flower to meet the people behind it.</p>' +
-          '<button type="button" class="btn btn--sm fm-wide" data-fm-list>Explore ' + plural(list.length, "organization") + ' <span class="arrow" aria-hidden="true">→</span></button></div>';
+          '<button type="button" class="btn btn--sm fm-wide" data-fm-list>Explore ' + plural(list.length, "organization") + ' <span class="arrow" aria-hidden="true">→</span></button>' +
+          '<button type="button" class="fm-walk-start" data-fm-walk-start><span class="fm-walk-start__icon" aria-hidden="true"></span>Walk through the stories</button></div>';
 
       host.innerHTML =
         '<div class="fm-stage">' +
@@ -305,18 +308,29 @@
               mapSvg("fm-svg", list) +
               placed.map(function (o, i) {
                 var vis = !!on[o.id];
-                return '<button type="button" class="fm-pin fm-pin--' + o.purpose + (vis ? "" : " is-dim") + (st.sel === o.id ? " is-sel" : "") + '" data-fm-pin="' + o.id + '" style="' + pos(o) + ";--i:" + i + '"' +
-                  (vis ? "" : ' tabindex="-1" aria-hidden="true"') + ' aria-label="' + esc(o.name) + (hoodName(o) ? ", " + esc(hoodName(o)) : "") + '">' +
-                  flower(o, 46) + '<span class="fm-pin__label">' + esc(o.name) + "</span></button>";
+                var cur = walkStop();
+                var selOn = cur ? cur.o.id === o.id : (st.sel === o.id || (st.bud && st.bud.id === o.id));
+                var n = vis && o.stories ? o.stories.length : 0;
+                var size = 46 + Math.min(n, 4) * 4; // flowers with more stories grow a little fuller
+                return '<div class="fm-node' + (vis ? "" : " is-dim") + (selOn ? " is-sel" : "") + (n ? " has-stories" : "") + '" style="' + pos(o) + ";--i:" + i + ";--fs:" + size + 'px">' +
+                  '<button type="button" class="fm-pin fm-pin--' + o.purpose + (selOn ? " is-sel" : "") + '" data-fm-pin="' + o.id + '"' +
+                  (vis ? "" : ' tabindex="-1" aria-hidden="true"') + ' aria-label="' + esc(o.name) + (hoodName(o) ? ", " + esc(hoodName(o)) : "") + (n ? ", " + plural(n, "story") : "") + '">' +
+                  flower(o, size) + '<span class="fm-pin__label">' + esc(o.name) + "</span></button>" +
+                  (n ? o.stories.map(function (sto, k) {
+                    var open = st.bud && st.bud.id === o.id && st.bud.i === k;
+                    return '<button type="button" class="fm-bud fm-bud--' + o.purpose + (k % 2 ? " fm-bud--l" : "") + (open ? " is-open" : "") + '" data-fm-bud="' + o.id + ":" + k + '" style="--k:' + k + '" aria-label="Story ' + (k + 1) + " of " + n + " from " + esc(o.name) + ", by " + esc(sto.by) + '"' + (open ? ' aria-expanded="true"' : "") + "></button>";
+                  }).join("") : "") +
+                "</div>";
               }).join("") +
             "</div>" +
             '<div class="fm-zoom" role="group" aria-label="Zoom"><button type="button" data-fm-zoom="1" aria-label="Zoom in">+</button><button type="button" data-fm-zoom="-1" aria-label="Zoom out">−</button></div>' +
-            (hintGone ? "" : '<p class="fm-hint" aria-hidden="true"><span class="fm-hint__icon"></span>' + (coarse ? "Drag to explore · pinch to zoom" : "Drag to explore · Ctrl + scroll to zoom") + "</p>") +
+            (hintGone || st.walk ? "" : '<p class="fm-hint" aria-hidden="true"><span class="fm-hint__icon"></span>' + (coarse ? "Drag to explore · pinch to zoom" : "Drag to explore · Ctrl + scroll to zoom") + "</p>") +
           "</div>" +
           intro +
           '<ul class="fm-legend" aria-label="Legend">' + Object.keys(PURPOSE).map(function (k) { return '<li><span class="fm-dot fm-dot--' + k + '"></span>' + PURPOSE[k].label + "</li>"; }).join("") + "</ul>" +
-          (sel ? popup(sel) : "") +
+          (st.walk ? walkCard() : st.bud && byId[st.bud.id] ? storyPop(byId[st.bud.id], st.bud.i) : sel ? popup(sel) : "") +
         "</div>";
+      host.querySelector(".fm-stage").classList.toggle("is-walking", !!st.walk);
       grown = true;
 
       host.querySelectorAll("[data-fm-list]").forEach(function (b) { b.addEventListener("click", function () { go("list"); }); });
@@ -324,13 +338,40 @@
         b.addEventListener("click", function (e) {
           if (dragged) { e.preventDefault(); return; }
           var id = b.dataset.fmPin || b.dataset.fmPick;
+          if (st.walk) stopWalk(true);
+          st.bud = null;
           st.sel = st.sel === id ? null : id;
           drawField();
           if (b.dataset.fmPick && st.sel) { centerOn(byId[id]); }
           var p = host.querySelector(".fm-pop"); if (p) p.querySelector("h3").focus({ preventScroll: true }); else { var pin = host.querySelector('[data-fm-pin="' + id + '"]'); if (pin) pin.focus({ preventScroll: true }); }
         });
       });
-      var pop = host.querySelector(".fm-pop");
+      host.querySelectorAll("[data-fm-bud]").forEach(function (b) {
+        b.addEventListener("click", function (e) {
+          if (dragged) { e.preventDefault(); return; }
+          var parts = b.dataset.fmBud.split(":"), id = parts[0], k = +parts[1];
+          if (st.walk) stopWalk(true);
+          st.sel = null;
+          st.bud = st.bud && st.bud.id === id && st.bud.i === k ? null : { id: id, i: k };
+          drawField();
+          var q = host.querySelector(".fm-storypop blockquote"); if (q) q.focus({ preventScroll: true });
+        });
+      });
+      host.querySelectorAll("[data-fm-walk-start]").forEach(function (b) { b.addEventListener("click", function () { startWalk(0); }); });
+      var walkEl = host.querySelector(".fm-walk");
+      if (walkEl) bindWalk(walkEl);
+      var sp = host.querySelector(".fm-storypop");
+      if (sp) {
+        placePopup(sp);
+        var closeSp = function () { var b = st.bud; st.bud = null; drawField(); var bud = b && host.querySelector('[data-fm-bud="' + b.id + ":" + b.i + '"]'); if (bud) bud.focus({ preventScroll: true }); };
+        sp.querySelector("[data-fm-close]").addEventListener("click", closeSp);
+        var nx = sp.querySelector("[data-fm-budnext]");
+        if (nx) nx.addEventListener("click", function () { var o = byId[st.bud.id]; st.bud = { id: o.id, i: (st.bud.i + 1) % o.stories.length }; drawField(); var q = host.querySelector(".fm-storypop blockquote"); if (q) q.focus({ preventScroll: true }); });
+        sp.querySelector("[data-fm-walk-from]").addEventListener("click", function () { var id = st.bud.id; st.bud = null; startWalk(Math.max(0, walkStops().findIndex(function (w) { return w.o.id === id; }))); });
+        sp.querySelector("[data-fm-open-org]").addEventListener("click", function () { var id = st.bud.id; st.bud = null; go("profile", { sel: id, tab: "stories" }); });
+        sp.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closeSp(); } });
+      }
+      var pop = host.querySelector(".fm-pop:not(.fm-storypop)");
       if (pop) {
         placePopup(pop);
         pop.querySelector("[data-fm-close]").addEventListener("click", function () { var id = st.sel; st.sel = null; drawField(); var pin = host.querySelector('[data-fm-pin="' + id + '"]'); if (pin) pin.focus({ preventScroll: true }); });
@@ -366,7 +407,7 @@
     }
     function placePopup(pop) {
       if (matchMedia("(max-width: 760px)").matches) { pop.style.left = ""; pop.style.top = ""; return; }
-      var pin = host.querySelector('[data-fm-pin="' + st.sel + '"]'); var stage = host.querySelector(".fm-stage");
+      var pin = host.querySelector(st.bud ? '[data-fm-bud="' + st.bud.id + ":" + st.bud.i + '"]' : '[data-fm-pin="' + st.sel + '"]'); var stage = host.querySelector(".fm-stage");
       if (!pin || !stage) return;
       var r = pin.getBoundingClientRect(), s = stage.getBoundingClientRect();
       var w = pop.offsetWidth, hgt = pop.offsetHeight;
@@ -374,6 +415,99 @@
       var y = r.top - s.top + r.height / 2 - hgt / 2;
       pop.style.left = Math.max(12, x) + "px"; pop.style.top = Math.max(12, Math.min(s.height - hgt - 12, y)) + "px";
     }
+
+    /* story buds: a petal-shaped card with one member's quote */
+    function storyPop(o, k) {
+      var sto = o.stories[k], n = o.stories.length;
+      return '<div class="fm-pop fm-storypop" role="dialog" aria-label="Story from ' + esc(o.name) + '">' +
+        '<div class="fm-storypop__petal fm-band--' + o.purpose + '">' +
+          '<button type="button" class="fm-x" data-fm-close aria-label="Close">×</button>' +
+          '<blockquote tabindex="-1">' + esc(sto.quote) + "</blockquote>" +
+          '<p class="fm-storypop__by"><b>' + esc(sto.by) + "</b> · " + esc(o.name) + "</p></div>" +
+        '<div class="fm-storypop__foot">' +
+          '<div class="fm-storypop__nav"><span>Story ' + (k + 1) + " of " + n + "</span>" + (n > 1 ? '<button type="button" class="fm-link" data-fm-budnext>Next story →</button>' : "") + "</div>" +
+          '<div class="fm-storypop__actions"><button type="button" class="btn btn--sm" data-fm-walk-from><span class="fm-walk-start__icon" aria-hidden="true"></span>Walk through all stories</button>' +
+          '<button type="button" class="btn btn--sm btn--outline" data-fm-open-org>Meet ' + esc(o.name.split(" – ")[0]) + "</button></div></div></div>";
+    }
+
+    /* story walk: glide from flower to flower, one quote at a time */
+    var WALK_ORDER = ["jemeniyaat", "vbl", "eva", "aardewerk", "yamen", "hizzou", "wijkz"];
+    var WALK_MS = 9000, walkT = null;
+    function walkStops() {
+      var rank = function (o) { var i = WALK_ORDER.indexOf(o.id); return i < 0 ? 99 : i; };
+      return ORGS.filter(function (o) { return o.stories && o.stories.length; })
+        .sort(function (a, b) { return rank(a) - rank(b) || a.name.localeCompare(b.name, "nl"); })
+        .map(function (o) { return { o: o, s: o.stories[0] }; });
+    }
+    function walkStop() { if (!st.walk) return null; var w = walkStops(); return w[st.walk.i] || null; }
+    function startWalk(i, scroll) {
+      st.walk = { i: i || 0, playing: !matchMedia("(prefers-reduced-motion: reduce)").matches };
+      st.sel = null; st.bud = null; hideHint();
+      if (st.view !== "field") { st.view = "field"; openKey = null; drawBar(); draw(); }
+      if (scroll) { var top = el.getBoundingClientRect().top + window.pageYOffset - 100; window.scrollTo({ top: top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+      walkTo(st.walk.i);
+      var f = host.querySelector(".fm-walk [data-fm-walk-play]"); if (f) f.focus({ preventScroll: true });
+    }
+    function walkTo(i) {
+      var stops = walkStops();
+      st.walk.i = Math.max(0, Math.min(i, stops.length)); // stops.length = the closing card
+      drawField();
+      var stop = stops[st.walk.i];
+      if (stop && stop.o.x != null) {
+        centerOn(stop.o, 1.7);
+        if (matchMedia("(min-width: 761px)").matches) { // the intro card is hidden during the walk; keep the flower clear of the walk card
+          var c = canvasEl(); st.px -= Math.min(170, c.clientWidth * 0.15); st.py -= c.clientHeight * 0.18; clampPan(); applyWorld(); setTimeout(afterMove, 340);
+        }
+      }
+      else { st.zoom = matchMedia("(max-width: 760px)").matches ? 1 : 1.15; centerOn({ x: 545, y: 300 }); } // whole city for organizations without one location
+      scheduleWalk();
+    }
+    function scheduleWalk() {
+      clearTimeout(walkT);
+      if (!st.walk || !st.walk.playing || st.walk.i >= walkStops().length) return;
+      walkT = setTimeout(function () { if (!document.body.contains(el) || !st.walk || st.view !== "field") return; walkTo(st.walk.i + 1); }, WALK_MS);
+    }
+    function setWalkPlaying(on) {
+      if (!st.walk) return;
+      st.walk.playing = on;
+      var w = host.querySelector(".fm-walk"); if (w) { w.classList.toggle("is-playing", on); var b = w.querySelector("[data-fm-walk-play]"); if (b) { b.setAttribute("aria-label", on ? "Pause the story walk" : "Play the story walk"); b.classList.toggle("is-paused", !on); } var bar = w.querySelector(".fm-walk__bar span"); if (bar) { bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; } }
+      scheduleWalk();
+    }
+    function stopWalk(silent) { clearTimeout(walkT); st.walk = null; if (!silent) drawField(); }
+    function walkCard() {
+      var stops = walkStops(), i = st.walk.i, n = stops.length;
+      var dots = '<ol class="fm-walk__dots" aria-label="Stories">' + stops.map(function (w, k) { return '<li><button type="button" data-fm-walk-go="' + k + '" aria-label="Story ' + (k + 1) + ": " + esc(w.o.name) + '"' + (k === i ? ' aria-current="step"' : "") + "></button></li>"; }).join("") + "</ol>";
+      var ctrl = '<div class="fm-walk__ctrl"><button type="button" class="fm-walk__btn" data-fm-walk-prev aria-label="Previous story"' + (i === 0 ? " disabled" : "") + '>←</button>' +
+        '<button type="button" class="fm-walk__btn fm-walk__btn--play' + (st.walk.playing ? "" : " is-paused") + '" data-fm-walk-play aria-label="' + (st.walk.playing ? "Pause" : "Play") + ' the story walk"></button>' +
+        '<button type="button" class="fm-walk__btn" data-fm-walk-next aria-label="Next story"' + (i >= n ? " disabled" : "") + '>→</button>' + dots + "</div>";
+      if (i >= n) {
+        return '<section class="fm-walk fm-walk--end" aria-label="Story walk" aria-live="polite"><div class="fm-walk__top"><span class="fm-walk__step">End of the walk</span><button type="button" class="fm-x" data-fm-walk-exit aria-label="Close the story walk">×</button></div>' +
+          '<p class="fm-walk__end">You heard ' + n + " stories from " + n + " organizations. Every flower with buds has more stories to discover.</p>" +
+          '<div class="fm-walk__endactions"><button type="button" class="btn btn--sm" data-fm-walk-go="0">Walk again</button><button type="button" class="btn btn--sm btn--outline" data-fm-share="">Share your story</button><button type="button" class="fm-link" data-fm-walk-exit>Explore the map yourself</button></div>' + ctrl + "</section>";
+      }
+      var w = stops[i], o = w.o;
+      return '<section class="fm-walk' + (st.walk.playing ? " is-playing" : "") + '" aria-label="Story walk" aria-live="polite">' +
+        '<div class="fm-walk__top"><span class="fm-walk__step">Story walk · ' + (i + 1) + " of " + n + '</span><button type="button" class="fm-x" data-fm-walk-exit aria-label="Close the story walk">×</button></div>' +
+        '<div class="fm-walk__body"><span class="fm-walk__art fm-band--' + o.purpose + '">' + flower(o, 46, { noStem: true }) + "</span>" +
+          '<div class="min0"><blockquote>“' + esc(w.s.quote) + '”</blockquote><p class="fm-walk__by"><b>' + esc(w.s.by) + "</b> · " + esc(o.name) + " · " + esc(hoodName(o) || "Various locations in The Hague") + "</p></div></div>" +
+        '<div class="fm-walk__bar" aria-hidden="true"><span style="animation-duration:' + WALK_MS + 'ms"></span></div>' +
+        ctrl.replace('<ol class="fm-walk__dots"', '<button type="button" class="fm-link fm-walk__org" data-fm-walk-org>Meet ' + esc(o.name.split(" – ")[0]) + ' →</button><ol class="fm-walk__dots"') +
+      "</section>";
+    }
+    function bindWalk(w) {
+      var on = function (sel, fn) { w.querySelectorAll(sel).forEach(function (b) { b.addEventListener("click", fn); }); };
+      on("[data-fm-walk-exit]", function () { stopWalk(); });
+      on("[data-fm-walk-prev]", function () { walkTo(st.walk.i - 1); w = host.querySelector(".fm-walk"); var b = w && w.querySelector("[data-fm-walk-prev]:not([disabled])"); if (b) b.focus({ preventScroll: true }); });
+      on("[data-fm-walk-next]", function () { walkTo(st.walk.i + 1); w = host.querySelector(".fm-walk"); var b = w && (w.querySelector("[data-fm-walk-next]:not([disabled])") || w.querySelector("[data-fm-walk-exit]")); if (b) b.focus({ preventScroll: true }); });
+      on("[data-fm-walk-play]", function () { setWalkPlaying(!st.walk.playing); });
+      on("[data-fm-walk-go]", function (e) { walkTo(+e.currentTarget.dataset.fmWalkGo); });
+      on("[data-fm-walk-org]", function () { var stop = walkStop(); stopWalk(true); go("profile", { sel: stop.o.id, tab: "stories" }); });
+    }
+    el.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !st.walk) return;
+      e.stopPropagation(); stopWalk(); var c = canvasEl(); if (c) c.focus({ preventScroll: true });
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && st.walk && document.body.contains(el) && !el.contains(document.activeElement)) stopWalk(); });
 
     /* pan & zoom: drag at any zoom level, pinch, Ctrl/⌘ + scroll, double-click, arrow keys */
     function canvasEl() { return host.querySelector("[data-fm-canvas]"); }
@@ -430,7 +564,7 @@
         if (!start) return;
         var dx = e.clientX - start.x, dy = e.clientY - start.y;
         if (!dragged && Math.abs(dx) + Math.abs(dy) < 5) return;
-        if (!dragged) { dragged = true; try { c.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } c.classList.add("is-dragging"); hideHint(); }
+        if (!dragged) { dragged = true; try { c.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } c.classList.add("is-dragging"); hideHint(); if (st.walk && st.walk.playing) setWalkPlaying(false); }
         st.px = start.px + dx; st.py = start.py + dy; clampPan(); applyWorld(); afterMove();
       });
       function end(e) {
@@ -644,7 +778,7 @@
           "</div>" +
         "</section>" +
         (feat ? '<section class="fm-stories" id="' + (preview ? uid + "-stories" : "map-stories") + '" aria-labelledby="' + uid + '-stories-t">' +
-          '<div class="fm-sec-head"><h2 class="h-section" id="' + uid + '-stories-t">Stories of impact</h2><p class="lead">What changes for women when an organization is there for them. The stories follow the filters on the map.</p></div>' +
+          '<div class="fm-sec-head"><h2 class="h-section" id="' + uid + '-stories-t">Stories of impact</h2><button type="button" class="btn btn--sm btn--outline fm-sec-walk" data-fm-walk-start><span class="fm-walk-start__icon" aria-hidden="true"></span>Take the story walk</button><p class="lead">What changes for women when an organization is there for them. The stories follow the filters on the map.</p></div>' +
           '<div class="fm-story-wrap">' +
             '<article class="fm-feature fm-band--' + feat.purpose + '" aria-live="polite">' +
               '<div class="fm-feature__art">' + flower(feat, 104) + "</div>" +
@@ -660,6 +794,7 @@
           '<div class="fm-share fm-share--band"><div><h3 class="fm-h3">Has an organization made a difference for you?</h3><p class="fm-p">Share your story. With your permission, it can inspire other women to take the first step.</p></div><button type="button" class="btn" data-fm-share="">Share your story <span class="arrow" aria-hidden="true">→</span></button></div>' +
         "</section>" : "");
 
+      extras.querySelectorAll("[data-fm-walk-start]").forEach(function (b) { b.addEventListener("click", function () { startWalk(0, true); }); });
       extras.querySelectorAll("[data-fm-show]").forEach(function (b) { b.addEventListener("click", function () { focusOrg(b.dataset.fmShow); }); });
       extras.querySelectorAll("[data-fm-story]").forEach(function (b) { b.addEventListener("click", function () { go("profile", { sel: b.dataset.fmStory, tab: "stories" }); }); });
       extras.querySelectorAll("[data-fm-feat]").forEach(function (b) {

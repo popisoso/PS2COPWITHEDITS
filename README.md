@@ -16,6 +16,13 @@ Kracht(vrouwen) in de Wijk is a Community of Practice for and by women's organiz
 - turn on **GitHub Pages** (Settings → Pages → deploy from branch, root folder). No build step is needed
   for hosting because `index.html` is committed.
 
+## Public test site
+
+Once GitHub Pages is switched on (Settings → Pages → Deploy from a branch), the site is live at
+**https://popisoso.github.io/PS2COPWITHEDITS/**. A QR code that opens it is in `qr/website-qr.png` (and `.svg` for print).
+The address never changes, so the QR code keeps working after every update: pushing to the published branch
+updates the site within about a minute.
+
 ## What's in it
 
 | Page | Route | Figma frame |

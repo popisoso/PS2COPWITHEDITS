@@ -75,6 +75,7 @@
   .page-events .ev-cal__head { margin-bottom: clamp(24px, 3vw, 36px); }
   .page-events .ev-org { font-size: 13px; font-weight: 650; color: var(--pink-700); margin-bottom: -8px; }
   .page-events .ev-card__media--blank { display: grid; place-items: center; background: radial-gradient(circle at 1px 1px, rgba(107, 74, 168, .13) 1px, transparent 1.5px) 0 0 / 16px 16px, linear-gradient(140deg, var(--lavender-50), var(--lavender-100)); }
+  .page-events .ev-card__media--blank .ev-logo { width: 104px; height: 104px; object-fit: contain; padding: 10px; background: #fff; }
 </style>
 
 <section class="ev-hero">
@@ -166,8 +167,8 @@
             <p class="ev-org">VrouwenBuurtLab Laak</p>
             <p>Learn how to paint step by step. No experience needed: together we’ll see how creative and fun painting can be.</p>
             <ul class="ev-meta small">
-              <li><img src="assets/img/events/calendar.svg" alt="Date" width="14" height="14" loading="lazy"> <span class="ph" title="Missing: day">[text]</span></li>
-              <li><img src="assets/img/events/clock.svg" alt="Time" width="14" height="14" loading="lazy"> <span class="ph" title="Missing: time">[text]</span></li>
+              <li><img src="assets/img/events/calendar.svg" alt="Date" width="14" height="14" loading="lazy"> Days on request</li>
+              <li><img src="assets/img/events/clock.svg" alt="Time" width="14" height="14" loading="lazy"> Times on request</li>
               <li><img src="assets/img/events/location.svg" alt="Location" width="14" height="14" loading="lazy"> Van Meursstraat 1</li>
             </ul>
           </div>
@@ -202,7 +203,7 @@
         </article>
 
         <article class="ev-card card" data-filter-item="events" data-location="laak" data-category="courses education" data-demographic="adults seniors" data-organization="vbl">
-          <div class="ev-card__media ev-card__media--blank"><span class="ph" title="Missing: photo">[image]</span></div>
+          <div class="ev-card__media ev-card__media--blank"><img class="ev-logo logo-dot" src="assets/img/home/pin-6-c.png" alt="" width="104" height="104" loading="lazy"></div>
           <h3>Dutch Conversation Group</h3>
           <div class="ev-card__body">
             <p class="ev-org">VrouwenBuurtLab Laak</p>
@@ -216,21 +217,21 @@
         </article>
 
         <article class="ev-card card" data-filter-item="events" data-location="segbroek" data-category="courses education" data-demographic="adults" data-organization="reva">
-          <div class="ev-card__media ev-card__media--blank"><span class="ph" title="Missing: photo">[image]</span></div>
+          <div class="ev-card__media ev-card__media--blank"><img class="ev-logo logo-dot" src="assets/img/home/pin-2-c.png" alt="" width="104" height="104" loading="lazy"></div>
           <h3>Language Classes</h3>
           <div class="ev-card__body">
             <p class="ev-org">ReVa Moeders</p>
             <p>Weekly language classes by ReVa Moeders. Mothers without childcare are welcome to bring their children.</p>
             <ul class="ev-meta small">
-              <li><img src="assets/img/events/calendar.svg" alt="Date" width="14" height="14" loading="lazy"> <span class="ph" title="Missing: day">[text]</span></li>
-              <li><img src="assets/img/events/clock.svg" alt="Time" width="14" height="14" loading="lazy"> <span class="ph" title="Missing: time">[text]</span></li>
-              <li><img src="assets/img/events/location.svg" alt="Location" width="14" height="14" loading="lazy"> <span class="ph" title="Missing: location">[text]</span></li>
+              <li><img src="assets/img/events/calendar.svg" alt="Date" width="14" height="14" loading="lazy"> Days on request</li>
+              <li><img src="assets/img/events/clock.svg" alt="Time" width="14" height="14" loading="lazy"> Times on request</li>
+              <li><img src="assets/img/events/location.svg" alt="Location" width="14" height="14" loading="lazy"> ReVa area, Segbroek</li>
             </ul>
           </div>
         </article>
 
         <article class="ev-card card" data-filter-item="events" data-location="laak" data-category="advice" data-demographic="adults seniors" data-organization="bulgaarse-club">
-          <div class="ev-card__media ev-card__media--blank"><span class="ph" title="Missing: photo">[image]</span></div>
+          <div class="ev-card__media ev-card__media--blank"><img class="ev-logo logo-dot" src="assets/img/organizations/bulgaarse-club-laak.png" alt="" width="104" height="104" loading="lazy"></div>
           <h3>Drop-in Hour</h3>
           <div class="ev-card__body">
             <p class="ev-org">Bulgaarse Club Laak</p>
@@ -244,7 +245,7 @@
         </article>
 
         <article class="ev-card card" data-filter-item="events" data-location="centrum escamp" data-category="health activities" data-demographic="youth adults seniors" data-organization="mar">
-          <div class="ev-card__media ev-card__media--blank"><span class="ph" title="Missing: photo">[image]</span></div>
+          <div class="ev-card__media ev-card__media--blank"><img class="ev-logo logo-dot" src="assets/img/organizations/zwemvereniging-mar.jpg" alt="" width="104" height="104" loading="lazy"></div>
           <h3>Women’s Swimming</h3>
           <div class="ev-card__body">
             <p class="ev-org">Zwemvereniging MAR</p>
@@ -258,7 +259,7 @@
         </article>
 
         <article class="ev-card card" data-filter-item="events" data-location="centrum" data-category="health activities children" data-demographic="children adults" data-organization="mar">
-          <div class="ev-card__media ev-card__media--blank"><span class="ph" title="Missing: photo">[image]</span></div>
+          <div class="ev-card__media ev-card__media--blank"><img class="ev-logo logo-dot" src="assets/img/organizations/zwemvereniging-mar.jpg" alt="" width="104" height="104" loading="lazy"></div>
           <h3>Mother &amp; Child Swimming</h3>
           <div class="ev-card__body">
             <p class="ev-org">Zwemvereniging MAR</p>
@@ -272,7 +273,7 @@
         </article>
 
         <article class="ev-card card" data-filter-item="events" data-location="segbroek" data-category="culture activities" data-demographic="adults" data-organization="polka">
-          <div class="ev-card__media ev-card__media--blank"><span class="ph" title="Missing: photo">[image]</span></div>
+          <div class="ev-card__media ev-card__media--blank"><img class="ev-logo logo-dot" src="assets/img/home/pin-1-c.png" alt="" width="104" height="104" loading="lazy"></div>
           <h3>Friday Meeting for Polish Women</h3>
           <div class="ev-card__body">
             <p class="ev-org">POLKA</p>
@@ -293,8 +294,8 @@
             <p>A weekly breakfast where mothers from Moerwijk meet, share and support each other.</p>
             <ul class="ev-meta small">
               <li><img src="assets/img/events/calendar.svg" alt="Date" width="14" height="14" loading="lazy"> Every Tuesday</li>
-              <li><img src="assets/img/events/clock.svg" alt="Time" width="14" height="14" loading="lazy"> <span class="ph" title="Missing: time">[text]</span></li>
-              <li><img src="assets/img/events/location.svg" alt="Location" width="14" height="14" loading="lazy"> <span class="ph" title="Missing: location">[text]</span></li>
+              <li><img src="assets/img/events/clock.svg" alt="Time" width="14" height="14" loading="lazy"> Morning</li>
+              <li><img src="assets/img/events/location.svg" alt="Location" width="14" height="14" loading="lazy"> Moerwijk</li>
             </ul>
           </div>
         </article>

@@ -16,6 +16,8 @@ def flower(kind, size, petals=7, rot=10, stem=True, heart="#ffe39a"):
             f'<stop offset=".3" stop-color="{c2}"/><stop offset="1" stop-color="{c1}"/></radialGradient></defs>{st}'
             f'<g fill="url(#{i})" stroke="rgba(255,255,255,.8)" stroke-width=".9">{outer}</g><g fill="{c2}" stroke="rgba(255,255,255,.6)" stroke-width=".6">{inner}</g>'
             f'<circle r="14.6" fill="none" stroke="{c1}" stroke-width="2.2"/><circle r="13" fill="{heart}"/></svg>')
+def sm(name, px):
+    return icon(name).replace('class="ic"', f'class="ic" style="width:{px}px;height:{px}px"')
 def icon(name):
     paths = {
       "pencil": '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
@@ -28,11 +30,16 @@ def icon(name):
       "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
       "doc": '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
       "image": '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-6-6-9 9"/>',
+      "folder": '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/>',
+      "file": '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+      "download": '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+      "qr": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>',
+      "refresh": '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
       "users": '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.6.3 4.4 2.1 5 5.4"/>',
     }[name]
     return f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">{paths}</svg>'
 
-html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Put the website live</title>
+html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The website on your own domain</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 @page {{ size: A4; margin: 0; }}
@@ -144,6 +151,38 @@ html, body {{ margin: 0; font-family: Inter, system-ui, sans-serif; color: var(-
 .foot__garden {{ display: flex; align-items: flex-end; gap: 1mm; margin-bottom: -14mm; }}
 .foot__garden .fl {{ filter: drop-shadow(0 8px 10px rgba(46,30,80,.16)); }}
 .p2-garden {{ position: absolute; right: 14mm; top: 11mm; display: flex; gap: 1mm; align-items: flex-end; }}
+
+.files {{ list-style: none; margin: 0; padding: 4px 0; font-size: 11.5px; }}
+.files li {{ display: flex; align-items: center; gap: 8px; padding: 4px 12px; color: #9aa0a6; }}
+.files li .ic {{ width: 15px; height: 15px; }}
+.files li.on {{ color: #1f2328; font-weight: 600; background: var(--pink-50); }}
+.files li.on .ic {{ color: var(--pink-700); }}
+.files li.on::after {{ content: "✓"; margin-left: auto; color: var(--pink); font-weight: 800; }}
+.files-wrap {{ display: grid; grid-template-columns: 1fr 1fr; }}
+.files-wrap .files + .files {{ border-left: 1px solid #e5e7eb; }}
+.drop {{ margin: 10px 12px 12px; padding: 10px; border-radius: 10px; border: 2px dashed var(--pink); background: var(--pink-50); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--pink-700); font-weight: 600; }}
+.drop .chip {{ background: #fff; }}
+.host-path {{ display: flex; align-items: center; gap: 6px; padding: 8px 12px 0; font-size: 11.5px; color: #57606a; }}
+.host-path b {{ color: #1f2328; }}
+.alt {{ margin-top: 7px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--lime-50); border: 1px solid var(--lime-100); font-size: 11px; font-weight: 600; color: var(--lime-800); }}
+.lock {{ color: #1a7f37; font-weight: 700; }}
+.upd {{ margin-top: 7mm; display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }}
+.upd__card {{ border-radius: 20px; padding: 5mm 6mm; border: 1px solid var(--line); background: #fff; box-shadow: 0 10px 24px -16px rgba(46,30,80,.3); }}
+.upd__card h3 {{ margin: 0 0 4mm; font-size: 15px; display: flex; align-items: center; gap: 8px; }}
+.upd__card h3 .ic {{ color: var(--pink); }}
+.mini-flow {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
+.mini-flow .chip {{ font-size: 11px; }}
+.mini-flow i {{ color: var(--pink); font-style: normal; font-weight: 800; }}
+.qr-new {{ margin-top: 6mm; display: grid; grid-template-columns: 24mm 1fr; gap: 6mm; align-items: center; padding: 5mm 6mm; border-radius: 20px; background: var(--ink); color: #fff; }}
+.qr-new__icon {{ width: 24mm; height: 24mm; border-radius: 12px; background: #fff; display: grid; place-items: center; color: var(--ink); }}
+.qr-new__icon .ic {{ width: 14mm; height: 14mm; stroke-width: 1.6; }}
+.qr-new b {{ display: block; font-size: 17px; letter-spacing: -0.02em; }}
+.qr-new span {{ display: block; margin-top: 4px; font-size: 12.5px; color: rgba(255,255,255,.75); }}
+.checks.good li {{ grid-template-columns: 30px 1fr; }}
+.nohost {{ position: absolute; left: 16mm; right: 16mm; bottom: 12mm; padding: 5mm 6mm; border-radius: 20px; background: var(--lime-50); border: 1px solid var(--lime-100); display: flex; flex-direction: column; gap: 3mm; }}
+.nohost__head {{ display: flex; align-items: center; gap: 8px; font-size: 16px; }}
+.nohost__head .ic {{ color: var(--lime-800); }}
+.nohost__note {{ font-size: 11.5px; color: var(--muted); }}
 </style></head><body>
 
 <section class="page">
@@ -151,80 +190,91 @@ html, body {{ margin: 0; font-family: Inter, system-ui, sans-serif; color: var(-
     <span class="bubble" style="width:46mm;height:46mm;right:58mm;top:-16mm"></span>
     <span class="bubble" style="width:16mm;height:16mm;right:30mm;top:18mm"></span>
     <div class="brand"><img src="../assets/icons/logo.png" alt="">Kracht(vrouwen) in de Wijk</div>
-    <h1>Put the website <em>live</em></h1>
-    <div class="pills"><span class="pill">{icon("check")}3 steps</span><span class="pill">{icon("clock")}5 minutes</span><span class="pill">{icon("shield")}Free</span></div>
-    <div class="garden">{flower("learn", 58, 6, 5)}{flower("connect", 86, 7, 20)}{flower("support", 64, 8, 0)}{flower("connect", 48, 6, 30)}</div>
+    <h1>The website on <em>your own</em> domain</h1>
+    <div class="pills"><span class="pill">{icon("check")}4 steps</span><span class="pill">{icon("clock")}15 minutes</span><span class="pill">{icon("shield")}No coding</span></div>
+    <div class="garden">{flower("learn", 52, 6, 5)}{flower("connect", 78, 7, 20)}{flower("support", 58, 8, 0)}{flower("connect", 44, 6, 30)}</div>
   </header>
 
-  <div class="steps">
+  <div class="steps" style="gap:4.5mm">
     <div class="step">
-      <div class="step__label"><span class="num">1</span><h2>Approve the changes</h2><p>Open the pull request and merge it into <b>main</b>.</p></div>
+      <div class="step__label"><span class="num">1</span><h2>Download the code</h2><p><b>Code</b> → <b>Download ZIP</b>, then unzip it.</p></div>
       <div class="mock">
-        <div class="mock__bar"><span class="dots"><i></i><i></i><i></i></span><span class="mock__url">github.com/popisoso/PS2COPWITHEDITS/pull/2</span></div>
-        <div class="mock__body" style="display:flex;flex-direction:column;gap:9px">
-          <div><div class="gh-title">Community Map, impact section and verified organization content</div><div class="gh-sub">Draft · claude/relaxed-ride-hd7uh1 → main</div></div>
-          <div class="gh-row" style="padding:9px 10px;border:1px solid #d0d7de;border-radius:8px">
-            <span style="font-size:11px;color:#57606a">✓ All checks have passed</span>
-            <span style="display:flex;gap:10px"><span class="gh-btn hl">Ready for review<span class="tap">a</span></span><span class="gh-btn gh-btn--green hl">Merge pull request<span class="tap">b</span></span></span>
+        <div class="mock__bar"><span class="dots"><i></i><i></i><i></i></span><span class="mock__url">github.com/popisoso/PS2COPWITHEDITS</span></div>
+        <div class="mock__body gh-row">
+          <div><div class="gh-title">PS2COPWITHEDITS</div><div class="gh-sub">The complete website</div></div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+            <span class="gh-btn gh-btn--green hl">&lt;&gt; Code ▾<span class="tap">a</span></span>
+            <span class="gh-btn hl">{sm("download", 14)}Download ZIP<span class="tap">b</span></span>
           </div>
         </div>
       </div>
     </div>
 
     <div class="step">
-      <div class="step__label"><span class="num">2</span><h2>Switch on Pages</h2><p><b>Settings</b> → <b>Pages</b>. Pick <b>main</b> and <b>/ (root)</b>, then <b>Save</b>.</p></div>
+      <div class="step__label"><span class="num">2</span><h2>Take these 4</h2><p>Only these four are the website. Leave the rest.</p></div>
       <div class="mock">
-        <div class="gh-tabs"><span>Code</span><span>Pull requests</span><span>Actions</span><span class="on">Settings</span></div>
-        <div class="gh-side">
-          <div class="gh-nav"><div>General</div><div>Branches</div><div>Actions</div><div class="on">Pages</div></div>
-          <div class="gh-main">
-            <div class="gh-h">GitHub Pages</div>
-            <div class="gh-lab">Build and deployment · Source</div>
-            <div><span class="gh-sel hl">Deploy from a branch<span class="tap">a</span></span></div>
-            <div class="gh-lab">Branch</div>
-            <div class="gh-inline"><span class="gh-sel hl">main<span class="tap">b</span></span><span class="gh-sel" style="min-width:20mm">/ (root)</span><span class="gh-btn hl">Save<span class="tap">c</span></span></div>
-          </div>
+        <div class="mock__bar">{sm("folder", 14)} PS2COPWITHEDITS</div>
+        <div class="files-wrap">
+          <ul class="files"><li class="on">{icon("folder")}assets</li><li class="on">{icon("folder")}css</li><li class="on">{icon("folder")}js</li><li class="on">{icon("file")}index.html</li></ul>
+          <ul class="files"><li>{icon("folder")}docs</li><li>{icon("folder")}pages</li><li>{icon("folder")}scripts</li><li>{icon("file")}README.md</li></ul>
         </div>
       </div>
     </div>
 
     <div class="step">
-      <div class="step__label"><span class="num">3</span><h2>It's live</h2><p>After about a minute, the site is online for everyone.</p></div>
+      <div class="step__label"><span class="num">3</span><h2>Upload</h2><p>Your host’s <b>File Manager</b> (or FTP), into the main web folder.</p><span class="alt">No hosting? Use Netlify Drop</span></div>
       <div class="mock">
-        <div class="mock__bar"><span class="dots"><i></i><i></i><i></i></span><span class="mock__url">popisoso.github.io/PS2COPWITHEDITS</span></div>
+        <div class="host-path">{sm("folder", 14)} <b>public_html</b> <span style="color:#9aa0a6">(or www, htdocs)</span></div>
+        <div class="drop">{sm("upload", 18)} Drop here: <span class="chip chip--pink">assets</span><span class="chip chip--pink">css</span><span class="chip chip--pink">js</span><span class="chip chip--pink">index.html</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step__label"><span class="num">4</span><h2>It’s live</h2><p>Open your domain. Switch on <b>HTTPS</b> (free SSL) in your hosting panel.</p></div>
+      <div class="mock">
+        <div class="mock__bar"><span class="dots"><i></i><i></i><i></i></span><span class="mock__url"><span class="lock">https://</span>www.your-domain.nl</span></div>
         <div class="mock__body site-mini">
           <div class="site-mini__map">
             <span style="left:12%;top:8%">{flower("connect", 22, 7, 10)}</span><span style="left:40%;top:30%">{flower("learn", 20, 6, 0)}</span>
             <span style="left:62%;top:4%">{flower("support", 22, 8, 5)}</span><span style="left:72%;top:42%">{flower("connect", 18, 6, 25)}</span><span style="left:20%;top:50%">{flower("support", 18, 7, 15)}</span>
           </div>
-          <div><h3>Find your place. Grow together.</h3><p>Women’s organizations in The Hague</p><span class="live"><i></i>Your site is live</span></div>
+          <div><h3>Find your place. Grow together.</h3><p>Women’s organizations in The Hague</p><span class="live"><i></i>Live on your domain</span></div>
         </div>
       </div>
     </div>
   </div>
-
-  <div class="qr-strip">
-    <img src="../qr/website-qr.png" alt="QR code to the website">
-    <div><b>Scan to open the website</b><span>Share this code. It keeps working after every update.</span><code>popisoso.github.io/PS2COPWITHEDITS</code></div>
-    {flower("connect", 50, 7, 15)}
+  <div class="nohost">
+    <div class="nohost__head">{icon("globe")}<b>No hosting yet?</b></div>
+    <div class="mini-flow">
+      <span class="chip chip--pink">app.netlify.com/drop</span><i>→</i>
+      <span class="chip">drag in the 4 items</span><i>→</i>
+      <span class="chip">Domain settings → add your domain</span><i>→</i>
+      <span class="chip chip--pink">live</span>
+    </div>
+    <span class="nohost__note">Free plan · HTTPS included</span>
   </div>
 </section>
 
 <section class="page">
   <div class="p2-garden">{flower("support", 40, 8, 5)}{flower("learn", 52, 6, 15)}</div>
   <div class="p2">
-    <h2 class="big">Updating is just as easy</h2>
-    <p class="lead">Change a file on GitHub, and the website follows.</p>
+    <h2 class="big">Changing something later</h2>
+    <p class="lead">Edit the file, upload it again, refresh.</p>
     <div class="flow">
-      <div class="flow__card"><div class="flow__icon">{icon("pencil")}</div><b>Edit</b><span>Open a file on GitHub, click the pencil</span></div>
+      <div class="flow__card"><div class="flow__icon">{icon("pencil")}</div><b>Edit</b><span>Change the file on your computer</span></div>
       <div class="arrow"></div>
-      <div class="flow__card"><div class="flow__icon">{icon("upload")}</div><b>Commit</b><span>Click “Commit changes”</span></div>
+      <div class="flow__card"><div class="flow__icon">{icon("upload")}</div><b>Upload</b><span>Replace it on your hosting</span></div>
       <div class="arrow"></div>
-      <div class="flow__card"><div class="flow__icon">{icon("globe")}</div><b>Live</b><span>Online in about 1 minute</span></div>
+      <div class="flow__card"><div class="flow__icon">{icon("refresh")}</div><b>Refresh</b><span>The change is live</span></div>
     </div>
-    <div class="never">{icon("link")}The web address and the QR code never change.</div>
+    <div class="upd">
+      <div class="upd__card"><h3>{icon("users")}Organizations &amp; stories</h3><div class="mini-flow"><span class="chip">edit js/orgs.js</span><i>→</i><span class="chip chip--pink">upload it</span></div></div>
+      <div class="upd__card"><h3>{icon("clock")}Activities</h3><div class="mini-flow"><span class="chip">edit js/events.js</span><i>→</i><span class="chip chip--pink">upload it</span></div></div>
+      <div class="upd__card" style="grid-column:1/-1"><h3>{icon("doc")}Page texts</h3><div class="mini-flow"><span class="chip">edit pages/…html</span><i>→</i><span class="chip">run python3 scripts/build.py</span><i>→</i><span class="chip chip--pink">upload index.html</span></div></div>
+    </div>
+    <div class="qr-new"><div class="qr-new__icon">{icon("qr")}</div><div><b>Make a new QR code for your address</b><span>The current one opens the test site. Any free QR generator works with https://www.your-domain.nl</span></div></div>
 
-    <div class="cols">
+    <div class="cols" style="margin-top:6mm">
       <div class="box">
         <h3>{icon("check")}Before you share it</h3>
         <ul class="checks">
@@ -235,28 +285,19 @@ html, body {{ margin: 0; font-family: Inter, system-ui, sans-serif; color: var(-
         </ul>
       </div>
       <div class="box">
-        <h3>{icon("globe")}Optional: your own domain</h3>
-        <div class="domain">
-          <div class="dom-row"><span class="chip chip--pink">your-domain.nl</span></div>
-          <div class="down"></div>
-          <div class="dom-row"><span class="chip">Settings → Pages → Custom domain</span></div>
-          <div class="down"></div>
-          <div class="dom-row"><span class="chip">At your domain provider: CNAME → popisoso.github.io</span></div>
-          <p class="note">Then make a new QR code for the new address.</p>
-        </div>
+        <h3>{icon("shield")}Good to know</h3>
+        <ul class="checks good">
+          <li><span class="ci">{icon("globe")}</span><span>Works on any web hosting<small>No database, no PHP, no installation</small></span></li>
+          <li><span class="ci">{icon("folder")}</span><span>Can live in a subfolder<small>e.g. your-domain.nl/map</small></span></li>
+          <li><span class="ci">{icon("shield")}</span><span>Always use HTTPS<small>The free SSL option of your host</small></span></li>
+        </ul>
       </div>
     </div>
   </div>
 
-  <div class="help">
-    <div><b>Website files</b>github.com/popisoso/PS2COPWITHEDITS</div>
-    <div><b>Content of the map</b>js/orgs.js · one block per organization</div>
-    <div><b>Activities</b>js/events.js · one line per activity</div>
-  </div>
-  <div class="foot">
-    <span class="bubble" style="width:30mm;height:30mm;left:96mm;top:8mm"></span>
-    <div class="foot__text"><div class="brand" style="margin-bottom:5mm"><img src="../assets/icons/logo.png" alt="">Kracht(vrouwen) in de Wijk</div><b>Questions?</b><span>KenniscentrumGUTs@hhs.nl</span></div>
-    <div class="foot__garden">{flower("support", 52, 8, 5)}{flower("connect", 78, 7, 20)}{flower("learn", 60, 6, 10)}{flower("connect", 46, 6, 30)}{flower("support", 40, 7, 0)}</div>
+  <div class="foot" style="height:30mm">
+    <div class="foot__text"><b>Questions?</b><span>KenniscentrumGUTs@hhs.nl</span></div>
+    <div class="foot__garden" style="margin-bottom:-18mm">{flower("support", 44, 8, 5)}{flower("connect", 64, 7, 20)}{flower("learn", 50, 6, 10)}{flower("connect", 38, 6, 30)}</div>
   </div>
 </section>
 </body></html>'''

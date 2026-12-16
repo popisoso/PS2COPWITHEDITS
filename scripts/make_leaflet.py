@@ -150,6 +150,11 @@ html, body {{ margin: 0; font-family: Inter, system-ui, sans-serif; color: var(-
 .foot__text span {{ display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }}
 .foot__garden {{ display: flex; align-items: flex-end; gap: 1mm; margin-bottom: -14mm; }}
 .foot__garden .fl {{ filter: drop-shadow(0 8px 10px rgba(46,30,80,.16)); }}
+.ask {{ position: absolute; left: 16mm; right: 16mm; bottom: 12mm; display: flex; align-items: center; justify-content: space-between; gap: 6mm; padding: 5mm 6mm; border-radius: 20px; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 24px -16px rgba(46,30,80,.3); }}
+.ask b {{ display: block; font-size: 17px; letter-spacing: -0.02em; color: var(--ink); }}
+.ask small {{ display: block; margin-top: 2px; font-size: 12px; color: var(--ink-soft); }}
+.ask a {{ display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: var(--pink-700); color: #fff; font-weight: 700; font-size: 13.5px; text-decoration: none; white-space: nowrap; }}
+.ask a .ic {{ color: #fff; }}
 .p2-garden {{ position: absolute; right: 14mm; top: 11mm; display: flex; gap: 1mm; align-items: flex-end; }}
 
 .files {{ list-style: none; margin: 0; padding: 4px 0; font-size: 11.5px; }}
@@ -195,7 +200,7 @@ html, body {{ margin: 0; font-family: Inter, system-ui, sans-serif; color: var(-
     <div class="garden">{flower("learn", 52, 6, 5)}{flower("connect", 78, 7, 20)}{flower("support", 58, 8, 0)}{flower("connect", 44, 6, 30)}</div>
   </header>
 
-  <div class="steps" style="gap:4.5mm">
+  <div class="steps" style="gap:15mm;margin-top:6mm">
     <div class="step">
       <div class="step__label"><span class="num">1</span><h2>Download the code</h2><p><b>Code</b> → <b>Download ZIP</b>, then unzip it.</p></div>
       <div class="mock">
@@ -222,7 +227,7 @@ html, body {{ margin: 0; font-family: Inter, system-ui, sans-serif; color: var(-
     </div>
 
     <div class="step">
-      <div class="step__label"><span class="num">3</span><h2>Upload</h2><p>Your host’s <b>File Manager</b> (or FTP), into the main web folder.</p><span class="alt">No hosting? Use Netlify Drop</span></div>
+      <div class="step__label"><span class="num">3</span><h2>Upload</h2><p>Your host’s <b>File Manager</b> (or FTP), into the main web folder.</p></div>
       <div class="mock">
         <div class="host-path">{sm("folder", 14)} <b>public_html</b> <span style="color:#9aa0a6">(or www, htdocs)</span></div>
         <div class="drop">{sm("upload", 18)} Drop here: <span class="chip chip--pink">assets</span><span class="chip chip--pink">css</span><span class="chip chip--pink">js</span><span class="chip chip--pink">index.html</span></div>
@@ -242,16 +247,6 @@ html, body {{ margin: 0; font-family: Inter, system-ui, sans-serif; color: var(-
         </div>
       </div>
     </div>
-  </div>
-  <div class="nohost">
-    <div class="nohost__head">{icon("globe")}<b>No hosting yet?</b></div>
-    <div class="mini-flow">
-      <span class="chip chip--pink">app.netlify.com/drop</span><i>→</i>
-      <span class="chip">drag in the 4 items</span><i>→</i>
-      <span class="chip">Domain settings → add your domain</span><i>→</i>
-      <span class="chip chip--pink">live</span>
-    </div>
-    <span class="nohost__note">Free plan · HTTPS included</span>
   </div>
 </section>
 
@@ -295,9 +290,9 @@ html, body {{ margin: 0; font-family: Inter, system-ui, sans-serif; color: var(-
     </div>
   </div>
 
-  <div class="foot" style="height:30mm">
-    <div class="foot__text"><b>Questions?</b><span>KenniscentrumGUTs@hhs.nl</span></div>
-    <div class="foot__garden" style="margin-bottom:-18mm">{flower("support", 44, 8, 5)}{flower("connect", 64, 7, 20)}{flower("learn", 50, 6, 10)}{flower("connect", 38, 6, 30)}</div>
+  <div class="ask">
+    <div><b>Questions?</b><small>Write to the Knowledge Centre, we are happy to help.</small></div>
+    <a href="mailto:KenniscentrumGUTs@hhs.nl">{icon("mail")}KenniscentrumGUTs@hhs.nl</a>
   </div>
 </section>
 </body></html>'''

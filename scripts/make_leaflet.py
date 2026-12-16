@@ -290,10 +290,6 @@ html, body {{ margin: 0; font-family: Inter, system-ui, sans-serif; color: var(-
     </div>
   </div>
 
-  <div class="ask">
-    <div><b>Questions?</b><small>Write to the Knowledge Centre, we are happy to help.</small></div>
-    <a href="mailto:KenniscentrumGUTs@hhs.nl">{icon("mail")}KenniscentrumGUTs@hhs.nl</a>
-  </div>
 </section>
 </body></html>'''
 open(OUT, "w").write(html)
